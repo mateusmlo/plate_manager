@@ -1,5 +1,5 @@
 export class ParkingEntryResponseDto {
-  reservation: string;
+  parkingId: string;
 }
 
 export class ParkingHistoryItemDto {

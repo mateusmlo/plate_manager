@@ -21,13 +21,24 @@ export class ParkingService {
   async createEntry(
     createParkingDto: CreateParkingDto,
   ): Promise<ParkingEntryResponseDto> {
+    const isAlreadyParked = await this.parkingModel
+      .findOne({
+        plate: createParkingDto.plate,
+        $or: [{ paid: false }, { left: false }],
+      })
+      .exec();
+
+    if (isAlreadyParked) {
+      throw new BadRequestException('Vehicle is already parked');
+    }
+
     const parking = new this.parkingModel({
       plate: createParkingDto.plate,
     });
 
-    const saved = await parking.save();
+    const parkRegister = await parking.save();
 
-    return { reservation: saved._id.toString() };
+    return { parkingId: parkRegister._id.toString() };
   }
 
   async pay(id: string): Promise<void> {
