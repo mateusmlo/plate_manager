@@ -3,6 +3,7 @@ import { getModelToken } from '@nestjs/mongoose';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { ParkingService } from './parking.service';
 import { Parking } from './schema/parking.schema';
+import { find } from 'rxjs';
 
 describe('ParkingService', () => {
   let service: ParkingService;
@@ -17,14 +18,15 @@ describe('ParkingService', () => {
     save: jest.fn(),
   };
 
-  const mockParkingModel = {
-    new: jest.fn().mockResolvedValue(mockParkingRecord),
-    constructor: jest.fn().mockResolvedValue(mockParkingRecord),
-    find: jest.fn(),
-    findById: jest.fn(),
-    create: jest.fn(),
-    exec: jest.fn(),
-  };
+  const mockParkingModel: any = jest.fn().mockImplementation(() => ({
+    ...mockParkingRecord,
+  }));
+
+  mockParkingModel.find = jest.fn();
+  mockParkingModel.findById = jest.fn();
+  mockParkingModel.findOne = jest.fn();
+  mockParkingModel.create = jest.fn();
+  mockParkingModel.exec = jest.fn();
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -46,30 +48,41 @@ describe('ParkingService', () => {
   });
 
   describe('createEntry', () => {
-    it('should create a parking entry and return reservation', async () => {
-      const saveMock = jest.fn().mockResolvedValue({
+    it('should create a parking entry and return parking ID', async () => {
+      mockParkingModel.findOne.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(null),
+      });
+
+      mockParkingRecord.save.mockResolvedValue({
         _id: { toString: () => '507f1f77bcf86cd799439011' },
         plate: 'FAA-1234',
       });
 
-      const mockModel = jest.fn().mockImplementation(() => ({
-        save: saveMock,
-      }));
+      const result = await service.createEntry({ plate: 'FAA-1234' });
 
-      const module: TestingModule = await Test.createTestingModule({
-        providers: [
-          ParkingService,
-          {
-            provide: getModelToken(Parking.name),
-            useValue: mockModel,
-          },
-        ],
-      }).compile();
+      expect(mockParkingModel.findOne).toHaveBeenCalledWith({
+        plate: 'FAA-1234',
+        $or: [{ paid: false }, { left: false }],
+      });
+      expect(result).toEqual({ parkingId: '507f1f77bcf86cd799439011' });
+    });
 
-      const testService = module.get<ParkingService>(ParkingService);
-      const result = await testService.createEntry({ plate: 'FAA-1234' });
+    it('should throw BadRequestException if vehicle has active session', async () => {
+      mockParkingModel.findOne.mockReturnValue({
+        exec: jest.fn().mockResolvedValue({
+          _id: '507f1f77bcf86cd799439011',
+          plate: 'FAA-1234',
+          paid: false,
+          left: false,
+        }),
+      });
 
-      expect(result).toEqual({ reservation: '507f1f77bcf86cd799439011' });
+      await expect(service.createEntry({ plate: 'FAA-1234' })).rejects.toThrow(
+        BadRequestException,
+      );
+      await expect(service.createEntry({ plate: 'FAA-1234' })).rejects.toThrow(
+        'Vehicle is already parked',
+      );
     });
   });
 
