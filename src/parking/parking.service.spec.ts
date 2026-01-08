@@ -104,12 +104,21 @@ describe('ParkingService', () => {
       expect(record.save).toHaveBeenCalled();
     });
 
+    it('should throw BadRequestException if parking ID format is invalid', async () => {
+      await expect(service.pay('invalid-id')).rejects.toThrow(
+        BadRequestException,
+      );
+      await expect(service.pay('invalid-id')).rejects.toThrow(
+        'Invalid parking ID format',
+      );
+    });
+
     it('should throw NotFoundException if parking not found', async () => {
       mockParkingModel.findById = jest.fn().mockReturnValue({
         exec: jest.fn().mockResolvedValue(null),
       });
 
-      await expect(service.pay('invalid-id')).rejects.toThrow(
+      await expect(service.pay('507f1f77bcf86cd799439011')).rejects.toThrow(
         NotFoundException,
       );
     });
@@ -149,6 +158,13 @@ describe('ParkingService', () => {
       expect(record.left).toBe(true);
       expect(record.exitTime).toBeInstanceOf(Date);
       expect(record.save).toHaveBeenCalled();
+    });
+
+    it('should throw BadRequestException if parking ID format is invalid', async () => {
+      await expect(service.carExit('123')).rejects.toThrow(BadRequestException);
+      await expect(service.carExit('123')).rejects.toThrow(
+        'Invalid parking ID format',
+      );
     });
 
     it('should throw BadRequestException if not paid', async () => {

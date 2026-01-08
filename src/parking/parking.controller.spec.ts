@@ -72,7 +72,7 @@ describe('ParkingController', () => {
       ];
       mockParkingService.getHistory.mockResolvedValue(expectedHistory);
 
-      const result = await controller.getHistory('FAA-1234');
+      const result = await controller.getHistory({ plate: 'FAA-1234' });
 
       expect(result).toEqual(expectedHistory);
       expect(service.getHistory).toHaveBeenCalledWith('FAA-1234');

@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { Parking, ParkingDocument } from './schema/parking.schema';
 import { CreateParkingDto } from './dto/create-parking.dto';
 import {
@@ -86,6 +86,10 @@ export class ParkingService {
   }
 
   private async findByIdOrFail(id: string): Promise<ParkingDocument> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Invalid parking ID format');
+    }
+
     const parking = await this.parkingModel.findById(id).exec();
 
     if (!parking) {

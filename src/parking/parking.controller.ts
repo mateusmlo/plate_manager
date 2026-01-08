@@ -14,6 +14,7 @@ import {
   ParkingEntryResponseDto,
   ParkingHistoryItemDto,
 } from './dto/parking-response.dto';
+import { PlateParamDto } from './dto/plate-param.dto';
 
 @Controller('parking')
 export class ParkingController {
@@ -41,7 +42,7 @@ export class ParkingController {
 
   @Get(':plate')
   async getHistory(
-    @Param('plate') plate: string,
+    @Param() { plate }: PlateParamDto,
   ): Promise<ParkingHistoryItemDto[]> {
     return this.parkingService.getHistory(plate);
   }
