@@ -89,6 +89,7 @@ Response: 200 OK
 
 ### Mark as Paid
 ```bash
+# use parkingId as param
 PUT /parking/:id/pay
 
 Response: 204 No Content
@@ -96,6 +97,7 @@ Response: 204 No Content
 
 ### Mark Vehicle Exit
 ```bash
+# use parkingId as param
 PUT /parking/:id/out
 
 Response: 204 No Content
