@@ -3,7 +3,6 @@ import { getModelToken } from '@nestjs/mongoose';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { ParkingService } from './parking.service';
 import { Parking } from './schema/parking.schema';
-import { find } from 'rxjs';
 
 describe('ParkingService', () => {
   let service: ParkingService;
@@ -18,15 +17,18 @@ describe('ParkingService', () => {
     save: jest.fn(),
   };
 
-  const mockParkingModel: any = jest.fn().mockImplementation(() => ({
-    ...mockParkingRecord,
-  }));
-
-  mockParkingModel.find = jest.fn();
-  mockParkingModel.findById = jest.fn();
-  mockParkingModel.findOne = jest.fn();
-  mockParkingModel.create = jest.fn();
-  mockParkingModel.exec = jest.fn();
+  const mockParkingModel = Object.assign(
+    jest.fn().mockImplementation(() => ({
+      ...mockParkingRecord,
+    })),
+    {
+      find: jest.fn(),
+      findById: jest.fn(),
+      findOne: jest.fn(),
+      create: jest.fn(),
+      exec: jest.fn(),
+    },
+  );
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
